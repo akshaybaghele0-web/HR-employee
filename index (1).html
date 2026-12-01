@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CardCheck – Employee and HR portals (demo)</title>
+<style>
+:root{--b:#1f5fb8;--bd:#174a91;--ink:#16202e;--mut:#5b6778;--line:#d7dfeb;--bg:#f3f6fb;--ok:#13824a;--warn:#b7791f;--bad:#c0392b;--pur:#6b46c1}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--b);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header b{font-size:18px}header small{opacity:.85}
+.tag{background:#ffd34d;color:#3b2d00;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700}
+.sp{flex:1}.demo{background:#fff7dd;color:#6b5200;font-size:12.5px;padding:6px 16px;border-bottom:1px solid #f0dc9a}
+main{max-width:1000px;margin:0 auto;padding:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h1,h2,h3{margin:0 0 8px}h2{font-size:21px}h3{font-size:17px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:46px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--b);box-shadow:0 0 0 3px #1f5fb829}
+.err{color:var(--bad);font-size:13px;margin-top:4px}.errbox{background:#fdecea;border:1px solid #f3b4ae;color:#8a1f14;padding:10px 12px;border-radius:10px;margin-top:10px}
+.okbox{background:#e8f6ee;border:1px solid #a9dcc0;color:#0d5b34;padding:10px 12px;border-radius:10px;margin-top:10px}
+.hint{background:#eef3fa;border:1px dashed #9db6dd;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 16px;min-height:46px;cursor:pointer;background:var(--b);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.sec,.btn.sec{background:#fff;color:var(--b);border:1.5px solid var(--b)}button.ghost{background:transparent;color:#fff;border:1.5px solid #ffffff88;min-height:38px;padding:6px 12px}
+button.ok{background:var(--ok)}button.bad{background:var(--bad)}button.pur{background:var(--pur)}button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.two{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-top:4px solid var(--b);border-radius:12px;padding:10px 12px}.stat b{font-size:26px;display:block}.stat span{font-size:12.5px;color:var(--mut)}
+.chip{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700}
+.c-pending{background:#eceff4;color:#46526a}.c-submitted{background:#fff0d1;color:#8a5a00}.c-verified{background:#d9f2e4;color:#0d6b3c}.c-rejected{background:#fde0dc;color:#a52a1d}.c-flagged{background:#ebe2fb;color:#54349b}
+.steps{display:flex;gap:6px;margin:6px 0 10px}.steps i{flex:1;height:6px;border-radius:3px;background:#dbe3ef}.steps i.on{background:var(--b)}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;cursor:pointer}
+.item:hover{border-color:var(--b)}.item.new{background:#fff9e0;border-color:#e6c75a}.item .m{flex:1;min-width:0}.item .m b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item .m small{color:var(--mut)}
+.dep{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;background:#fafcff}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.big{grid-template-columns:1fr}}
+.big a{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-top:5px solid var(--b);border-radius:14px;padding:18px}.big a.h{border-top-color:#e0a800}.big a b{font-size:19px;display:block;margin-bottom:4px}
+.tabs{display:flex;gap:8px;margin-bottom:6px}.tabs button{flex:1}
+.overlay{position:fixed;inset:0;background:#0b1730aa;z-index:20;display:flex;justify-content:flex-end}
+.drawer{background:#fff;width:min(560px,100%);height:100%;overflow:auto;padding:16px}
+.diff{background:#fff3cd;border-radius:6px;padding:0 4px}.mut{color:var(--mut)}.tiny{font-size:12.5px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#16202e;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;max-width:90%}
+.hist{border-left:3px solid var(--line);padding-left:10px;margin:8px 0}
+table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+code{background:#eef2f8;padding:1px 6px;border-radius:5px}
+[hidden]{display:none!important}</style></head><body>
+<header><b>CardCheck</b><small>verify before you send</small><span class="tag" id="role"></span><span class="sp"></span><span id="who" class="tiny"></span><button class="ghost" id="out" hidden>Sign out</button></header>
+<div class="demo">DEMONSTRATION DATA ONLY – every name, date and team is fictional. Do not enter real personal information.</div>
+<main id="app"><div class="card">Loading…</div></main>
+<script>
+"use strict";
+const INVITE_KEY="NOVA-HR-2027", DEMO_USER="hr.admin", DEMO_PASS="HrAdmin@2027";
+let db=null, mem={}, ssGet=k=>{try{return sessionStorage.getItem(k)}catch(e){return mem[k]||null}}, ssSet=(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){mem[k]=v}}, ssDel=k=>{try{sessionStorage.removeItem(k)}catch(e){delete mem[k]}};
+const $=s=>document.querySelector(s), esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const todayISO=()=>new Date().toISOString().slice(0,10);
+const STL={pending:"Not submitted",submitted:"Awaiting HR",verified:"Verified",rejected:"Rejected",flagged:"Flagged"};
+const chip=s=>`<span class="chip c-${s}">${STL[s]||s}</span>`;
+let EMPS={}, SUBS={}, HRU={}, unsub=[], loaded={emps:false,subs:false,hru:false}, dbErr="", seenSub={},subsInit=false;
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)}
+async function sha(pw,salt){const data=new TextEncoder().encode(salt+":"+pw);if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest("SHA-256",data);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}let h=2166136261;for(const x of data){h^=x;h=Math.imul(h,16777619)}return "f"+(h>>>0).toString(16)}
+const rnd=()=>Array.from(crypto.getRandomValues?crypto.getRandomValues(new Uint8Array(8)):[1,2,3,4,5,6,7,8]).map(x=>x.toString(16)).join("");
+function listen(name,coll,store,after){
+  let fired=false;const timer=setTimeout(()=>{if(!fired){dbErr="Still waiting for the database. Check the connection; the page keeps trying.";route()}},10000);
+  const u=db.collection(coll).onSnapshot(s=>{fired=true;clearTimeout(timer);dbErr="";const o={};s.docs.forEach(d=>o[d.id]=d.data());store(o);loaded[name]=true;after&&after();route(true)},e=>{dbErr="Database error: "+(e&&e.code||"unknown");route()});
+  unsub.push(u);
+}
+function setEmps(o){EMPS=o}
+function setSubs(o){ // flag newly arrived or changed submissions for HR highlight
+  for(const k in o){const v=o[k];const sig=(v.version||0)+":"+v.status;const changed=seenSub[k]===undefined?subsInit:seenSub[k]!==sig;if(changed){v._new=true;if(ssGet("mode")==="hr")toast("Update from "+(v.name||k)+": "+(STL[v.status]||v.status))}seenSub[k]=sig}
+  subsInit=true;SUBS=o}
+function stOf(id){const s=SUBS[id];return s?s.status:"pending"}
+function latest(s){return s&&s.versions&&s.versions.length?s.versions[s.versions.length-1]:null}
+/* ---------- routing ---------- */
+function route(soft){
+  const hash=(location.hash||"").replace("#","");
+  const el=document.activeElement; if(soft&&el&&/INPUT|TEXTAREA|SELECT/.test(el.tagName)&&$("#app").contains(el)) return; // never redraw while typing
+  if(hash==="employee")empView();else if(hash==="hr")hrView();else startView();
+  chrome();
+}
+window.addEventListener("hashchange",()=>{route()});
+function chrome(){const h=(location.hash||"").replace("#","");$("#role").textContent=h==="employee"?"EMPLOYEE PORTAL":h==="hr"?"HR PORTAL":"START";
+  const e=ssGet("emp"),u=ssGet("hr");let w="",show=false;
+  if(h==="employee"&&e&&EMPS[e]){w=EMPS[e].name+" · "+e;show=true}
+  if(h==="hr"&&u&&HRU[u]){w=HRU[u].display_name+" ("+HRU[u].role+")";show=true}
+  $("#who").textContent=w;$("#out").hidden=!show}
+$("#out").onclick=()=>{const h=location.hash.replace("#","");if(h==="employee")ssDel("emp");if(h==="hr")ssDel("hr");route()};
+function dbBanner(){return dbErr?`<div class="errbox">${esc(dbErr)}</div>`:""}
+function needDb(){return !db?`<div class="card"><h2>Open this page in Claude</h2><p>This page keeps its data in a shared database that is only available when the page is opened from its Claude link while you are signed in to claude.ai. Open the link again from the Claude app or browser.</p></div>`:""}
+/* ---------- start ---------- */
+function startView(){
+  const n=Object.keys(EMPS).length, hrn=Object.keys(HRU).length;
+  $("#app").innerHTML=needDb()||`<div class="card"><h2>CardCheck – two portals, one shared database</h2>
+  <p class="mut">Each portal has its own link. Both read and write the same database, so what an employee submits shows up for HR within seconds.</p>
+  ${dbBanner()}<p>${loaded.emps?`<span class="chip c-verified">Database connected</span> ${n} employees`:'<span class="chip c-pending">Connecting…</span>'}</p>
+  <div class="big"><a href="#employee"><b>👤 Employee Portal</b><span class="mut">Pick your profile, confirm your details and family members, submit.</span><br><span class="tiny">link ends with <code>#employee</code></span></a>
+  <a class="h" href="#hr"><b>🧑‍💼 HR Portal</b><span class="mut">Sign in, see submissions, approve, reject, flag.</span><br><span class="tiny">link ends with <code>#hr</code></span></a></div></div>
+  <div class="card"><h3>Demo logins</h3><table><tr><th>Portal</th><th>What to use</th></tr>
+  <tr><td>Employee</td><td>Pick any name from the list (for example <b>Vikram Sethi – E1004</b>); the e-mail fills itself.</td></tr>
+  <tr><td>HR</td><td>Username <code>${DEMO_USER}</code> · password <code>${esc(DEMO_PASS)}</code></td></tr>
+  <tr><td>New HR user</td><td>HR portal → Register, with the key <code>${INVITE_KEY}</code></td></tr></table>
+  <p class="tiny mut">Tip: open the Employee Portal on your phone and the HR Portal on your tablet to watch data move between them.</p></div>`;
+}
+/* ---------- employee ---------- */
+let E={step:0,draft:null,errors:{},msg:"",busy:false};
+function empView(){
+  if(!db){$("#app").innerHTML=needDb();return}
+  const id=ssGet("emp");
+  if(!loaded.emps){$("#app").innerHTML=`<div class="card">Loading employees… ${dbBanner()}</div>`;return}
+  if(!id||!EMPS[id]){empLogin();return}
+  const emp=EMPS[id],sub=SUBS[id];
+  if(E.draft&&E.draft.emp_id!==id)E.draft=null;
+  if(E.draft){empForm(emp);return}
+  empStatus(emp,sub);
+}
+function empLogin(){
+  const ids=Object.keys(EMPS).sort(), sel=E.pick||"";
+  $("#app").innerHTML=`<div class="card"><h2>Check your health card details</h2><p class="mut">Takes about 2 minutes. HR has your details on file; you confirm or correct them and add family members.</p>${dbBanner()}
+  <label>Demo employee – pick a name</label><select id="pick"><option value="">Choose…</option>${ids.map(i=>`<option value="${i}" ${i===sel?"selected":""}>${esc(EMPS[i].name)} – ${i} – ${esc(EMPS[i].team)}</option>`).join("")}</select>
+  <label>Employee ID</label><input id="lid" value="${esc(sel)}" autocapitalize="characters" autocomplete="off">
+  <label>Registered work e-mail</label><input id="lem" type="email" value="${sel&&EMPS[sel]?esc(EMPS[sel].email):""}" autocomplete="off">
+  <div id="lerr"></div><div style="margin-top:14px"><button id="go" style="width:100%">Continue</button></div>
+  <div class="hint">Demo mode: choosing a name fills the ID and e-mail. Try <b>Vikram Sethi (E1004)</b> – he has not submitted yet. You only ever see your own details.</div></div>`;
+  $("#pick").onchange=e=>{E.pick=e.target.value;const em=EMPS[E.pick];$("#lid").value=E.pick;$("#lem").value=em?em.email:""};
+  $("#go").onclick=()=>{const i=$("#lid").value.trim().toUpperCase(),em=$("#lem").value.trim().toLowerCase();
+    if(!EMPS[i]||EMPS[i].email.toLowerCase()!==em){$("#lerr").innerHTML='<div class="errbox">Employee ID and e-mail do not match the HR file. Pick your name from the list to fill them in.</div>';return}
+    ssSet("emp",i);E.draft=null;route()};
+}
+function empStatus(emp,sub){
+  const v=latest(sub),st=sub?sub.status:"pending";let body="";
+  if(st==="pending")body=`<p>You have not submitted your details yet.</p><button id="start" style="width:100%">Start – confirm my details</button>`;
+  else if(st==="submitted")body=`<div class="okbox"><b>Submission completed – awaiting HR verification.</b><br>The form is closed so nothing is sent twice. This page updates by itself when HR reviews it.</div>`;
+  else if(st==="verified")body=`<div class="okbox"><b>Verified by HR.</b> Your details are in the clean file for the insurer. Nothing more to do.</div>`;
+  else body=`<div class="errbox"><b>${st==="flagged"?"HR has flagged your submission":"HR needs a correction"}.</b><br>HR remark: “${esc(sub.remark||"")}”</div><div style="margin-top:12px"><button id="redo" style="width:100%">Correct and resubmit</button></div>`;
+  $("#app").innerHTML=`<div class="card"><h2>Hello, ${esc(emp.name.split(" ")[0])}</h2><p class="mut">${esc(emp.team)} · ${esc(emp.emp_id)}</p><p>Status: ${chip(st)}${sub?` <span class="tiny mut">version ${sub.version}</span>`:""}</p>${dbBanner()}${body}</div>
+  ${v?`<div class="card"><h3>What you submitted</h3>${summary(v)}</div>`:""}`;
+  const s=$("#start");if(s)s.onclick=()=>{E.draft={emp_id:emp.emp_id,name:emp.name,dob:emp.dob,email:emp.email,deps:[]};E.step=0;E.errors={};route()};
+  const r=$("#redo");if(r)r.onclick=()=>{E.draft={emp_id:emp.emp_id,name:v.name,dob:v.dob,email:v.email,deps:JSON.parse(JSON.stringify(v.deps||[]))};E.step=0;E.errors={};route()};
+}
+function summary(v){return `<table><tr><th>Name</th><td>${esc(v.name)}</td></tr><tr><th>Date of birth</th><td>${esc(v.dob)}</td></tr><tr><th>E-mail</th><td>${esc(v.email)}</td></tr>${(v.deps||[]).map(d=>`<tr><th>${esc(d.relationship)}</th><td>${esc(d.name)} · ${esc(d.dob)}</td></tr>`).join("")||'<tr><th>Family</th><td>None added</td></tr>'}</table>`}
+function validate(d){const e={};
+  if(!d.name.trim())e.name="Name required";
+  const bd=new Date(d.dob);if(!d.dob||isNaN(bd)||d.dob>todayISO()||d.dob<"1925-01-01")e.dob="Enter a valid past date";else{const t=new Date(),a=t.getFullYear()-bd.getFullYear()-((t.getMonth()<bd.getMonth()||(t.getMonth()==bd.getMonth()&&t.getDate()<bd.getDate()))?1:0);if(a<18)e.dob="Employee must be 18 or older"}
+  if(!/^\S+@\S+\.\S+$/.test(d.email))e.email="Enter a valid e-mail";
+  const seen=new Set([d.name.trim().toLowerCase()+"|"+d.dob]);let sp=0;
+  d.deps.forEach((x,i)=>{if(!x.name.trim()){e["d"+i]="Name required";return}if(!x.dob||x.dob>todayISO()||x.dob<"1925-01-01"){e["d"+i]="Enter a valid date of birth";return}
+    const k=x.name.trim().toLowerCase()+"|"+x.dob;if(seen.has(k)){e["d"+i]="Duplicate person";return}seen.add(k);
+    if(x.relationship==="Spouse"&&++sp>1)e["d"+i]="Only one spouse";
+    if(x.relationship==="Child"&&x.dob<d.dob.slice(0,4)+"-00")e["d"+i]=e["d"+i]; });
+  return e}
+function empForm(emp){
+  const d=E.draft,er=E.errors,fe=k=>er[k]?`<div class="err">${esc(er[k])}</div>`:"";
+  const bar=`<div class="steps">${[0,1,2].map(i=>`<i class="${i<=E.step?"on":""}"></i>`).join("")}</div>`;let b="";
+  if(E.step===0)b=`<h2>1 · Your details</h2><p class="mut tiny">Confirm what HR has on file and fix anything that is wrong.</p>
+   <label>Full name</label><input id="f_name" value="${esc(d.name)}" autocomplete="off">${fe("name")}
+   <label>Date of birth</label><input id="f_dob" type="date" value="${esc(d.dob)}" max="${todayISO()}">${fe("dob")}
+   <label>Work e-mail</label><input id="f_email" type="email" value="${esc(d.email)}">${fe("email")}
+   <div class="row" style="margin-top:14px"><button class="sec" id="cancel">Cancel</button><button id="n1">Next</button></div>`;
+  else if(E.step===1)b=`<h2>2 · Who else is covered?</h2><p class="mut tiny">Spouse, children, parents: name, relationship and date of birth only. No health information is ever asked.</p>
+   ${d.deps.map((x,i)=>`<div class="dep"><div class="two"><div><label>Who</label><select data-i="${i}" data-k="relationship">${["Spouse","Child","Parent"].map(r=>`<option ${r===x.relationship?"selected":""}>${r}</option>`).join("")}</select></div><div><label>Date of birth</label><input type="date" data-i="${i}" data-k="dob" value="${esc(x.dob)}" max="${todayISO()}"></div></div><label>Full name (as on ID)</label><input data-i="${i}" data-k="name" value="${esc(x.name)}">${fe("d"+i)}<div style="margin-top:8px"><button class="sec" data-rm="${i}">Remove</button></div></div>`).join("")}
+   <div style="margin-top:12px"><button class="sec" id="add" style="width:100%">+ Add a family member</button></div>
+   <div class="row" style="margin-top:14px"><button class="sec" id="b0">Back</button><button id="n2">Next</button></div>`;
+  else b=`<h2>3 · Review and submit</h2>${summary(d)}<p class="tiny mut">After you submit, HR reviews your details. You will see the status here.</p>${E.msg?`<div class="errbox">${esc(E.msg)}</div>`:""}
+   <div class="row" style="margin-top:14px"><button class="sec" id="b1">Back</button><button id="sub" ${E.busy?"disabled":""}>✔ Submit to HR</button></div>`;
+  $("#app").innerHTML=`<div class="card">${bar}${dbBanner()}${b}</div>`;
+  const sync=()=>{const g=i=>$(i)&&$(i).value;if(E.step===0){d.name=g("#f_name");d.dob=g("#f_dob");d.email=g("#f_email")}};
+  const q=s=>$(s);
+  if(q("#cancel"))q("#cancel").onclick=()=>{E.draft=null;route()};
+  if(q("#n1"))q("#n1").onclick=()=>{sync();const e=validate(d);E.errors={};["name","dob","email"].forEach(k=>{if(e[k])E.errors[k]=e[k]});if(Object.keys(E.errors).length){route();return}E.step=1;route()};
+  if(q("#b0"))q("#b0").onclick=()=>{E.step=0;route()};
+  document.querySelectorAll("[data-i]").forEach(el=>el.onchange=()=>{d.deps[+el.dataset.i][el.dataset.k]=el.value});
+  document.querySelectorAll("[data-rm]").forEach(el=>el.onclick=()=>{d.deps.splice(+el.dataset.rm,1);E.errors={};route()});
+  if(q("#add"))q("#add").onclick=()=>{d.deps.push({relationship:"Child",name:"",dob:""});route()};
+  if(q("#n2"))q("#n2").onclick=()=>{const e=validate(d);E.errors={};Object.keys(e).forEach(k=>{if(k[0]==="d")E.errors[k]=e[k]});if(Object.keys(E.errors).length){route();return}E.step=2;E.msg="";route()};
+  if(q("#b1"))q("#b1").onclick=()=>{E.step=1;route()};
+  if(q("#sub"))q("#sub").onclick=submitEmp;
+}
+async function submitEmp(){
+  if(E.busy)return;E.busy=true;E.msg="";route();
+  const d=E.draft;try{
+    const ref=db.doc("subs/"+d.emp_id),cur=(await ref.get());const old=cur.exists?cur.data():null;
+    if(old&&old.status==="submitted"){E.draft=null;E.busy=false;toast("Already submitted – awaiting HR");route();return}
+    const ver=old?old.version+1:1,now=new Date().toISOString();
+    const v={version:ver,name:d.name.trim(),dob:d.dob,email:d.email.trim(),deps:d.deps.map(x=>({relationship:x.relationship,name:x.name.trim(),dob:x.dob})),submitted_at:now,status:"submitted",remark:"",reviewed_at:null,reviewer:null};
+    const versions=(old&&old.versions?old.versions:[]).concat([v]);
+    await ref.set({emp_id:d.emp_id,version:ver,status:"submitted",remark:"",name:v.name,submitted_at:now,versions});
+    E.draft=null;E.busy=false;toast("Submitted to HR");route();
+  }catch(e){E.busy=false;E.msg="Could not save: "+(e&&e.code||e)+". Check you are signed in to Claude with permission to edit, then try again.";route()}
+}
+/* ---------- HR ---------- */
+let H={rv:{},uv:"",tab:"in",q:"",f:"all",open:null,msg:"",ok:"",users:false,add:false};
+async function ensureAdmin(){ if(HRU[DEMO_USER]||!db)return; try{const salt=rnd();await db.doc("hrusers/"+DEMO_USER).set({display_name:"Demo HR Admin",role:"admin",active:true,salt,hash:await sha(DEMO_PASS,salt),created_at:new Date().toISOString()})}catch(e){} }
+function hrView(){
+  if(!db){$("#app").innerHTML=needDb();return}
+  if(!loaded.hru){$("#app").innerHTML=`<div class="card">Loading… ${dbBanner()}</div>`;return}
+  const u=ssGet("hr");if(!u||!HRU[u]||!HRU[u].active){hrLogin();return}
+  hrDash(u);
+}
+function hrLogin(){
+  const inn=H.tab==="in";
+  $("#app").innerHTML=`<div class="card"><h2>HR portal</h2><p class="mut tiny">Shows every employee's submission. Authorised HR staff only.</p>${dbBanner()}
+  <div class="tabs"><button class="${inn?"":"sec"}" id="t_in">Sign in</button><button class="${inn?"sec":""}" id="t_reg">Register as HR user</button></div>
+  ${inn?`<label>Username</label><input id="u" autocapitalize="none" autocomplete="username" placeholder="e.g. hr.admin" value="${esc(H.uv)}"><label>Password</label><input id="pw" type="password" autocomplete="current-password">
+   ${H.msg?`<div class="errbox">${esc(H.msg)}</div>`:""}<div style="margin-top:14px"><button id="login" style="width:100%">Sign in</button></div>
+   <div class="hint"><b>Demo login</b> – username <code>${DEMO_USER}</code>, password <code>${esc(DEMO_PASS)}</code><div style="margin-top:8px"><button class="sec" id="fill" style="width:100%">Fill it in for me</button></div></div>`
+  :`<label>Full name</label><input id="r_name" autocomplete="name" value="${esc(H.rv.nm)}"><label>Choose a username</label><input id="r_user" autocapitalize="none" value="${esc(H.rv.u)}"><label>Password (8+ characters, letter and digit)</label><input id="r_pw" type="password" autocomplete="new-password" value="${esc(H.rv.p)}"><label>HR registration key</label><input id="r_key" autocapitalize="characters" value="${esc(H.rv.k)}">
+   ${H.msg?`<div class="errbox">${esc(H.msg)}</div>`:""}<div style="margin-top:14px"><button id="reg" style="width:100%">Create my HR account</button></div><div class="hint">Demo registration key: <code>${INVITE_KEY}</code></div>`}</div>`;
+  $("#t_in").onclick=()=>{H.tab="in";H.msg="";route()};$("#t_reg").onclick=()=>{H.tab="reg";H.msg="";route()};
+  if($("#fill"))$("#fill").onclick=()=>{$("#u").value=DEMO_USER;$("#pw").value=DEMO_PASS};
+  if($("#login"))$("#login").onclick=async()=>{const u=$("#u").value.trim().toLowerCase(),p=$("#pw").value;H.uv=u;
+    await ensureAdmin(); if(u===DEMO_USER&&!HRU[u]){H.msg="Setting up the demo account – tap Sign in again in a moment.";route();return}
+    const r=HRU[u];const att=JSON.parse(ssGet("att_"+u)||"[0,0]");if(Date.now()<att[1]){H.msg="Too many wrong attempts. Wait "+Math.ceil((att[1]-Date.now())/1000)+" s.";route();return}
+    if(!r||!r.active||(await sha(p,r.salt))!==r.hash){const n=att[0]+1;ssSet("att_"+u,JSON.stringify([n>=5?0:n,n>=5?Date.now()+30000:0]));H.msg="Wrong username or password.";route();return}
+    ssSet("hr",u);ssSet("mode","hr");H.msg="";route()};
+  if($("#reg"))$("#reg").onclick=async()=>{const nm=$("#r_name").value.trim(),u=$("#r_user").value.trim().toLowerCase(),p=$("#r_pw").value,k=$("#r_key").value.trim();H.rv={nm,u,p,k};
+    if(k!==INVITE_KEY){H.msg="The HR registration key is wrong.";route();return}
+    if(!nm||!/^[a-z0-9._-]{3,30}$/.test(u)){H.msg="Enter your name and a username of 3–30 letters, digits, dot, dash or underscore.";route();return}
+    if(p.length<8||!/[A-Za-z]/.test(p)||!/\d/.test(p)){H.msg="Password needs 8+ characters with a letter and a digit.";route();return}
+    if(HRU[u]){H.msg="That username is taken.";route();return}
+    try{const salt=rnd();await db.doc("hrusers/"+u).set({display_name:nm,role:"hr",active:true,salt,hash:await sha(p,salt),created_at:new Date().toISOString()});ssSet("hr",u);ssSet("mode","hr");H.msg="";H.rv={};HRU[u]={display_name:nm,role:"hr",active:true};route()}
+    catch(e){H.msg="Could not create the account: "+(e&&e.code||e);route()}};
+}
+function counts(){const ids=Object.keys(EMPS);const c={all:ids.length,pending:0,submitted:0,verified:0,rejected:0,flagged:0,lives:0};
+  ids.forEach(i=>{const s=stOf(i);c[s]++;if(s==="verified"){const v=latest(SUBS[i]);c.lives+=1+(v&&v.deps?v.deps.length:0)}});return c}
+function hrDash(u){
+  const me=HRU[u],c=counts(),ids=Object.keys(EMPS).sort();
+  const q=H.q.toLowerCase(),rows=ids.filter(i=>(H.f==="all"||stOf(i)===H.f)&&(!q||(EMPS[i].name+i+EMPS[i].team).toLowerCase().includes(q)));
+  $("#app").innerHTML=`${dbBanner()}<div class="grid"><div class="stat"><b>${c.all}</b><span>Employees</span></div><div class="stat"><b>${c.pending}</b><span>Not submitted</span></div><div class="stat" style="border-top-color:#e0a800"><b>${c.submitted}</b><span>Awaiting HR</span></div><div class="stat" style="border-top-color:var(--ok)"><b>${c.verified}</b><span>Verified</span></div><div class="stat" style="border-top-color:var(--bad)"><b>${c.rejected+c.flagged}</b><span>Rejected / flagged</span></div><div class="stat"><b>${c.lives}</b><span>Lives verified</span></div></div>
+  <div class="card"><div class="row"><button class="sec" id="exp">Copy clean file (CSV)</button><button class="sec" id="addb">+ Add employee</button>${me.role==="admin"?'<button class="sec" id="usr">HR users</button>':""}</div>${H.ok?`<div class="okbox">${esc(H.ok)}</div>`:""}</div>
+  <div class="card"><h3>Submissions <span class="mut tiny">· live, updates by itself</span></h3>
+  <div class="row"><input id="q" placeholder="Search name, ID or team" value="${esc(H.q)}"><select id="f">${[["all","All statuses"],["pending","Not submitted"],["submitted","Awaiting HR"],["verified","Verified"],["rejected","Rejected"],["flagged","Flagged"]].map(([k,t])=>`<option value="${k}" ${H.f===k?"selected":""}>${t}</option>`).join("")}</select></div>
+  <div class="list" style="margin-top:10px">${rows.map(i=>{const s=SUBS[i],n=s&&s._new;return `<div class="item ${n?"new":""}" data-open="${i}"><div class="m"><b>${esc(EMPS[i].name)}</b><small>${i} · ${esc(EMPS[i].team)}${s?" · v"+s.version:""}</small></div>${chip(stOf(i))}</div>`}).join("")||'<p class="mut">No matching employees.</p>'}</div></div>`;
+  $("#q").oninput=e=>{H.q=e.target.value;clearTimeout(H.t);H.t=setTimeout(()=>{hrDash(u);const el=$("#q");el.focus();el.setSelectionRange(99,99)},250)};
+  $("#f").onchange=e=>{H.f=e.target.value;hrDash(u)};
+  document.querySelectorAll("[data-open]").forEach(el=>el.onclick=()=>{H.open=el.dataset.open;H.msg="";if(SUBS[H.open])delete SUBS[H.open]._new;drawer()});
+  $("#exp").onclick=copyCsv;$("#addb").onclick=()=>{H.add=true;addDrawer()};if($("#usr"))$("#usr").onclick=usersDrawer;
+  if(H.open&&!document.getElementById("ov"))drawer();else if(H.open)drawer(true);
+}
+function ov(html){let o=document.getElementById("ov");if(!o){o=document.createElement("div");o.id="ov";o.className="overlay";document.body.appendChild(o);o.addEventListener("click",e=>{if(e.target===o){H.open=null;H.add=false;o.remove()}})}o.innerHTML=`<div class="drawer">${html}</div>`;return o}
+function closeOv(){H.open=null;H.add=false;const o=document.getElementById("ov");if(o)o.remove()}
+function drawer(keepNote){
+  const id=H.open;if(!id||!EMPS[id])return;const e=EMPS[id],s=SUBS[id],v=latest(s),st=stOf(id);
+  const df=(a,b)=>String(a)!==String(b)?"diff":"";
+  const body=v?`<h3>Employee's submission #${v.version} ${chip(st)}</h3><p class="tiny mut">Highlighted values differ from the HR file.</p>
+   <table><tr><th>Name</th><td class="${df(v.name,e.name)}">${esc(v.name)}</td></tr><tr><th>Date of birth</th><td class="${df(v.dob,e.dob)}">${esc(v.dob)}</td></tr><tr><th>E-mail</th><td class="${df(v.email,e.email)}">${esc(v.email)}</td></tr>${(v.deps||[]).map(d=>`<tr><th>${esc(d.relationship)}</th><td>${esc(d.name)} · ${esc(d.dob)}</td></tr>`).join("")}</table>
+   <p class="tiny mut">HR file: ${esc(e.name)} · ${esc(e.dob)} · ${esc(e.email)}</p>
+   ${st==="submitted"?`<label>HR remark (required to reject or flag)</label><textarea id="rm" rows="3" placeholder="e.g. Child date of birth does not match ID proof"></textarea>${H.msg?`<div class="errbox">${esc(H.msg)}</div>`:""}<div class="row" style="margin-top:12px"><button class="ok" data-act="verified">✔ Approve</button><button class="bad" data-act="rejected">✖ Reject</button><button class="pur" data-act="flagged">⚑ Flag</button></div>`:`<p>${v.remark?"HR remark: “"+esc(v.remark)+"”":""}</p>`}
+   <h3 style="margin-top:16px">History</h3>${s.versions.map(x=>`<div class="hist"><b>Version ${x.version}</b> · ${chip(x.status)}<br><span class="tiny mut">Submitted ${new Date(x.submitted_at).toLocaleString()}${x.reviewer?" · reviewed by "+esc(x.reviewer):""}</span>${x.remark?`<br><span class="tiny">“${esc(x.remark)}”</span>`:""}</div>`).join("")}`
+   :`<p>${esc(e.name)} has not submitted yet. HR file: ${esc(e.dob)} · ${esc(e.email)}</p>`;
+  const o=ov(`<div class="row" style="align-items:center"><h2 style="margin:0">${esc(e.name)}</h2><button class="sec" id="cl" style="flex:0 0 auto">Close</button></div><p class="mut tiny">${id} · ${esc(e.team)}</p>${body}`);
+  o.querySelector("#cl").onclick=closeOv;
+  o.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>review(b.dataset.act));
+}
+async function review(act){
+  const id=H.open,rm=(document.getElementById("rm")||{}).value||"";
+  if((act==="rejected"||act==="flagged")&&!rm.trim()){H.msg="A remark is required to reject or flag.";drawer();return}
+  try{const ref=db.doc("subs/"+id),cur=await ref.get();const s=cur.data();if(!s||s.status!=="submitted"){H.msg="This submission was already reviewed.";drawer();return}
+    const u=HRU[ssGet("hr")],now=new Date().toISOString(),versions=s.versions.slice();const l=Object.assign({},versions[versions.length-1],{status:act,remark:act==="verified"?"":rm.trim(),reviewed_at:now,reviewer:u.display_name});versions[versions.length-1]=l;
+    await ref.update({status:act,remark:l.remark,versions});H.msg="";toast(STL[act]+": "+EMPS[id].name);drawer()}
+  catch(e){H.msg="Could not save: "+(e&&e.code||e);drawer()}
+}
+function addDrawer(){const o=ov(`<h2>Add an employee</h2><p class="tiny mut">Demonstration record only.</p><label>Full name</label><input id="a_n"><label>Team</label><input id="a_t" value="Finance"><label>Date of birth</label><input id="a_d" type="date" value="1990-01-01"><div id="a_e"></div><div class="row" style="margin-top:12px"><button class="sec" id="a_c">Cancel</button><button id="a_s">Add</button></div>`);
+  o.querySelector("#a_c").onclick=closeOv;o.querySelector("#a_s").onclick=async()=>{const n=o.querySelector("#a_n").value.trim(),t=o.querySelector("#a_t").value.trim(),d=o.querySelector("#a_d").value;
+    if(!n||!t||!d){o.querySelector("#a_e").innerHTML='<div class="errbox">Fill in name, team and date of birth.</div>';return}
+    let num=1000+Object.keys(EMPS).length+1;while(EMPS["E"+num])num++;const id="E"+num,em=n.toLowerCase().replace(/[^a-z ]/g,"").trim().split(/\s+/).join(".")+"@demo-corp.example";
+    try{await db.doc("employees/"+id).set({emp_id:id,name:n,team:t,dob:d,email:em});closeOv();H.ok="Added "+n+" ("+id+", "+em+")";route()}catch(e){o.querySelector("#a_e").innerHTML='<div class="errbox">Could not save: '+esc(e&&e.code||e)+'</div>'}}}
+function usersDrawer(){const rows=Object.keys(HRU).sort().map(k=>`<tr><td>${esc(HRU[k].display_name)}<br><span class="tiny mut">${esc(k)} · ${HRU[k].role}</span></td><td>${HRU[k].active?"Active":"Disabled"}</td><td>${k===ssGet("hr")?"":`<button class="sec" data-tg="${k}">${HRU[k].active?"Deactivate":"Activate"}</button>`}</td></tr>`).join("");
+  const o=ov(`<div class="row" style="align-items:center"><h2 style="margin:0">HR users</h2><button class="sec" id="cl" style="flex:0 0 auto">Close</button></div><table>${rows}</table>`);
+  o.querySelector("#cl").onclick=closeOv;o.querySelectorAll("[data-tg]").forEach(b=>b.onclick=async()=>{const k=b.dataset.tg;try{await db.doc("hrusers/"+k).update({active:!HRU[k].active});usersDrawer()}catch(e){toast("Could not save")}})}
+async function copyCsv(){const q=s=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
+  const lines=[["emp_id","name","team","email","dob","status","relationship","dependent_name","dependent_dob"].join(",")];
+  Object.keys(EMPS).sort().forEach(i=>{if(stOf(i)!=="verified")return;const v=latest(SUBS[i]),e=EMPS[i];const d=v.deps&&v.deps.length?v.deps:[{}];d.forEach(x=>lines.push([i,v.name,e.team,v.email,v.dob,"verified",x.relationship||"",x.name||"",x.dob||""].map(q).join(",")))});
+  const txt=lines.join("\n");try{await navigator.clipboard.writeText(txt);H.ok="Clean file (verified records only) copied – paste it into Excel or Sheets.";}catch(e){const o=ov(`<h2>Clean file (CSV)</h2><p class="tiny mut">Select all, copy, paste into Excel or Sheets.</p><textarea rows="14" readonly>${esc(txt)}</textarea><div style="margin-top:10px"><button class="sec" id="cl">Close</button></div>`);o.querySelector("#cl").onclick=closeOv;return}route()}
+/* ---------- boot ---------- */
+async function boot(){
+  route();
+  try{db=await claude.use("db")}catch(e){db=null}
+  if(!db){route();return}
+  listen("emps","employees",setEmps);
+  listen("subs","subs",setSubs);
+  listen("hru","hrusers",o=>{HRU=o},()=>{if(!HRU[DEMO_USER])ensureAdmin()});
+}
+window.addEventListener("DOMContentLoaded",boot);
+</script></body></html>
